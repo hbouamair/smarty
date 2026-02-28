@@ -77,6 +77,8 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        {/* Modal layer: above nav (z-40) so overlays always visible */}
+        <div id="modal-root" aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 2147483647, pointerEvents: "none" }} />
       </body>
     </html>
   );

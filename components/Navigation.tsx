@@ -37,7 +37,7 @@ export const Navigation: React.FC = () => {
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: easeSmooth }}
-      className={`fixed top-3 left-3 right-3 sm:top-5 sm:left-5 sm:right-5 z-50 ${
+      className={`fixed top-3 left-3 right-3 sm:top-5 sm:left-5 sm:right-5 z-40 ${
         isScrolled ? "top-2 sm:top-3" : ""
       }`}
     >

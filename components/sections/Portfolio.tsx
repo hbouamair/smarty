@@ -2,17 +2,10 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { Play, X } from "lucide-react";
-
-interface PortfolioItem {
-  id: number;
-  title: string;
-  category: "Social Dancing" | "Performance" | "Demos";
-  videoUrl: string;
-  thumbnail?: string;
-}
+import { Play } from "lucide-react";
+import { VideoModal, type PortfolioItem } from "@/components/VideoModal";
 
 const portfolioItems: PortfolioItem[] = [
   {
@@ -69,17 +62,6 @@ export const Portfolio: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!selectedItem) return;
-    closeButtonRef.current?.focus();
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") handleCloseModal();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedItem]);
 
   const filteredItems =
     selectedCategory === "All"
@@ -233,97 +215,11 @@ export const Portfolio: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal - 2026 minimal */}
-      <AnimatePresence>
-        {selectedItem && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            onClick={handleCloseModal}
-          >
-            <motion.div
-              className="absolute inset-0 bg-plum-noir-950/85 backdrop-blur-md"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.35, ease: easeSmooth }}
-              className="relative max-w-md w-full mx-auto"
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="portfolio-modal-title"
-            >
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={handleCloseModal}
-                className="absolute -top-12 right-0 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-plum-noir-300 hover:text-plum-noir-50 hover:border-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-jade-400 focus-visible:ring-offset-2 focus-visible:ring-offset-plum-noir-950"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" strokeWidth={1.5} />
-              </button>
-
-              <div className="rounded-2xl border border-white/10 bg-plum-noir-900/80 shadow-2xl overflow-hidden">
-                <div className="aspect-[9/16] bg-plum-noir-900 relative">
-                  {selectedItem.videoUrl ? (
-                    <iframe
-                      src={selectedItem.videoUrl}
-                      className="w-full h-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      title={selectedItem.title}
-                    />
-                  ) : selectedItem.thumbnail ? (
-                    <div className="relative w-full h-full">
-                      <Image
-                        src={selectedItem.thumbnail}
-                        alt={selectedItem.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 400px"
-                        className="object-cover"
-                        quality={90}
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center bg-plum-noir-950/70">
-                        <div className="text-center">
-                          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 mx-auto mb-3">
-                            <Play className="w-6 h-6 text-plum-noir-200 ml-0.5" strokeWidth={2} fill="currentColor" />
-                          </span>
-                          <p className="text-plum-noir-400 text-sm">Add video URL to play</p>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-jade-500/10 to-persimmon-500/10">
-                      <div className="text-center">
-                        <Play className="w-14 h-14 text-jade-400/80 mx-auto mb-3" strokeWidth={1.5} />
-                        <p className="text-plum-noir-400 text-sm">Add video URL</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="border-t border-white/10 p-5 sm:p-6">
-                  <span className="text-xs font-medium tracking-wider uppercase text-jade-400/90">
-                    {selectedItem.category}
-                  </span>
-                  <h3 id="portfolio-modal-title" className="font-display text-xl sm:text-2xl font-bold text-plum-noir-50 mt-2 tracking-tight">
-                    {selectedItem.title}
-                  </h3>
-                  <p className="text-plum-noir-400 text-sm mt-1">Instagram Reels format</p>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <VideoModal
+        isOpen={!!selectedItem}
+        onClose={handleCloseModal}
+        item={selectedItem}
+      />
     </section>
   );
 };
